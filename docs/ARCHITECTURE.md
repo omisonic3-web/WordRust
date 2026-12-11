@@ -36,4 +36,4 @@ Regression tests must cover text, formatting, tables, images, sections, headers/
 
 ## Toolchain
 
-The pinned Android baseline currently specifies Android API 29 minimum, Rust 1.95 and an Android NDK build through cargo-ndk. Follow the versions and build scripts in the pinned submodule rather than copying older toolchain versions from the initial WordRust prototype.
+The pinned Android baseline currently specifies Gradle 9.5.1, AGP 9.2.1, Kotlin 2.3.21, Android API 29 minimum, Rust 1.99.0 and an Android NDK build through cargo-ndk. Follow the versions and build scripts in the pinned submodule rather than copying older toolchain versions from the initial WordRust prototype.
