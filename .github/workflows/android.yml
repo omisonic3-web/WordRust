@@ -43,7 +43,9 @@ jobs:
       - name: Install Android SDK and NDK
         run: |
           yes | sdkmanager --licenses >/dev/null
-          sdkmanager "platforms;android-37" "ndk;29.0.14206865"
+          # Android API 37 is currently distributed through the preview SDK channel.
+          sdkmanager --channel=3 "platforms;android-37"
+          sdkmanager "ndk;29.0.14206865"
 
       - name: Install Rust toolchain and Android targets
         run: |
