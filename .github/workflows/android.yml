@@ -82,13 +82,13 @@ jobs:
           p = Path("vendor/wordcraft-android/apps/wordcraft-android/android/gradle/libs.versions.toml")
           s = p.read_text(encoding="utf-8")
           old = 'composeBom = "2026.09.00"'
-          new = 'composeBom = "2026.07.00"'
+          new = 'composeBom = "2026.06.00"'
           if new not in s:
               if old not in s:
                   raise SystemExit("Expected upstream Compose BOM version was not found; refusing an unsafe patch.")
               s = s.replace(old, new, 1)
           p.write_text(s, encoding="utf-8")
-          print("CI Compose BOM pinned to 2026.07.00 for compileSdk 36.")
+          print("CI Compose BOM pinned to 2026.06.00 for compileSdk 36.")
           PY
 
       - name: Apply WordRust Android branding
