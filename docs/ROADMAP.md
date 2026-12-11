@@ -1,18 +1,32 @@
 # Roadmap
 
-- [x] Create repository and document architecture.
-- [ ] Add reproducible Android Gradle project and Rust workspace.
-- [ ] Add Rust document model and unit tests.
-- [ ] Evaluate DOCX libraries with Android-target compatibility, license and round-trip fixtures.
-- [ ] Implement safe DOCX open/save without dropping unknown package parts.
-- [ ] Build Compose editor shell and document list.
-- [ ] Implement cursor, selection, editing, undo/redo and autosave.
-- [ ] Implement character and paragraph formatting.
-- [ ] Implement lists, styles and tables.
-- [ ] Implement image insertion and page layout.
-- [ ] Add PDF export/print and share flows.
-- [ ] Add CI for Rust tests and Android ARM64 debug APK.
-- [ ] Test on physical devices and publish release instructions.
+## Foundation
+
+- [x] Create WordRust repository and initial documentation.
+- [x] Add Rust workspace prototype and basic model tests.
+- [x] Pin WordCraft Android source as a Git submodule.
+- [x] Record upstream revision and licence/attribution requirements.
+- [ ] Clone with submodules and verify the upstream Android Gradle build.
+- [ ] Verify native Rust build for arm64-v8a and x86_64.
+
+## WordRust product layer
+
+- [ ] Apply WordRust app name, application ID, launcher icon and brand assets.
+- [ ] Establish WordRust theme and accessible light/dark palettes.
+- [ ] Localize app UI into Romanian.
+- [ ] Verify Romanian input, diacritics, spell-check and hyphenation.
+- [ ] Review file picker, save-as, autosave, share and print flows under WordRust branding.
+
+## Compatibility and quality
+
+- [ ] Create DOCX regression fixtures with Romanian text and diacritics.
+- [ ] Test open-edit-save-reopen for paragraphs, character formatting and paragraph formatting.
+- [ ] Test lists, tables, images, sections, headers and footers.
+- [ ] Test PDF export/print and document sharing.
+- [ ] Verify preservation of unsupported OOXML parts and relationships.
+- [ ] Add WordRust-specific Rust/Kotlin tests and Android CI.
+- [ ] Test on a physical Android device and document release signing.
 
 ## Release gate
-A milestone is complete only when automated tests pass and the behavior is verified on an Android device/emulator. DOCX round-trip tests must include text, formatting, tables, images and unsupported/unknown package parts.
+
+A milestone is complete only when its automated tests pass and its behavior is verified on an Android device or emulator. Upstream feature presence alone does not count as WordRust validation.
