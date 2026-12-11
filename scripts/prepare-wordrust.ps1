@@ -1,0 +1,48 @@
+$ErrorActionPreference = "Stop"
+
+$repoRoot = Split-Path -Parent $PSScriptRoot
+$androidRoot = Join-Path $repoRoot "vendor/wordcraft-android/apps/wordcraft-android/android"
+$gradleFile = Join-Path $androidRoot "app/build.gradle.kts"
+$stringsFile = Join-Path $androidRoot "app/src/main/res/values/strings.xml"
+$settingsFile = Join-Path $androidRoot "settings.gradle.kts"
+$romanianDir = Join-Path $androidRoot "app/src/main/res/values-ro"
+
+foreach ($file in @($gradleFile, $stringsFile, $settingsFile)) {
+    if (-not (Test-Path $file)) {
+        throw "Nu gasesc $file. Cloneaza WordRust cu --recurse-submodules si ruleaza scriptul din repository."
+    }
+}
+
+# Keep the upstream Kotlin namespace intact: only the install identity changes.
+$gradle = Get-Content -Raw -Encoding UTF8 $gradleFile
+$gradle = $gradle.Replace('applicationId = "io.github.artcraftandroid.wordcraft"', 'applicationId = "ro.wordrust.app"')
+if ($gradle -notmatch 'applicationId = "ro\.wordrust\.app"') {
+    throw "Nu am putut identifica applicationId-ul upstream; scriptul s-a oprit fara sa continue."
+}
+Set-Content -Path $gradleFile -Value $gradle -Encoding UTF8
+
+$strings = Get-Content -Raw -Encoding UTF8 $stringsFile
+$strings = $strings.Replace('<string name="app_name">WordCraft</string>', '<string name="app_name">WordRust</string>')
+$strings = $strings.Replace('<string name="open_with">Open in WordCraft</string>', '<string name="open_with">Open in WordRust</string>')
+if ($strings -notmatch '<string name="app_name">WordRust</string>') {
+    throw "Nu am putut actualiza numele aplicatiei in strings.xml."
+}
+Set-Content -Path $stringsFile -Value $strings -Encoding UTF8
+
+$settings = Get-Content -Raw -Encoding UTF8 $settingsFile
+$settings = $settings.Replace('rootProject.name = "WordCraft"', 'rootProject.name = "WordRust"')
+Set-Content -Path $settingsFile -Value $settings -Encoding UTF8
+
+New-Item -ItemType Directory -Force -Path $romanianDir | Out-Null
+@'
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WordRust</string>
+    <string name="open_with">Deschide în WordRust</string>
+</resources>
+'@ | Set-Content -Path (Join-Path $romanianDir "strings.xml") -Encoding UTF8
+
+Write-Host "Identitatea WordRust a fost aplicata."
+Write-Host "Application ID: ro.wordrust.app (debug: ro.wordrust.app.debug)"
+Write-Host "Namespace-ul Kotlin upstream a ramas neschimbat pentru a evita ruperea binding-urilor."
+Write-Host "Deschide proiectul: vendor/wordcraft-android/apps/wordcraft-android/android"
