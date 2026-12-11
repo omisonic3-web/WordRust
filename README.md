@@ -8,6 +8,8 @@ WordRust is an Android document editor built on the Rust-based WordCraft documen
 
 No feature is considered verified in WordRust until the pinned app is built, tested, and its behavior checked under the WordRust identity.
 
+**Romanian proofing is not available in the pinned engine yet.** The interface can be localized independently, but spell-checking and hyphenation for Romanian require engine work. See [Romanian proofing gap analysis](docs/ROMANIAN_PROOFING.md).
+
 ## Get the source
 
 Clone the repository and its pinned engine:
@@ -83,7 +85,7 @@ APK: `app/build/outputs/apk/debug/app-debug.apk`.
 3. [x] Add repeatable WordRust application identity overlay.
 4. [ ] Build and validate the branded Android baseline.
 5. [ ] Apply final WordRust icon, visual theme and full Romanian UI.
-6. [ ] Verify Romanian proofing resources and diacritics.
+6. [ ] Implement Romanian proofing and validate diacritics.
 7. [ ] Add WordRust-specific DOCX import/export regression fixtures.
 8. [ ] Verify save, reopen, formatting, tables, images and PDF export on device.
 9. [ ] Add CI and release instructions for Android Studio.
