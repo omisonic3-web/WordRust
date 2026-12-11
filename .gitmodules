@@ -1,0 +1,3 @@
+[submodule "vendor/wordcraft-android"]
+	path = vendor/wordcraft-android
+	url = https://github.com/bearcraft-studios/wordcraft-android.git
