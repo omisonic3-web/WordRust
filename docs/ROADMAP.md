@@ -11,10 +11,12 @@
 
 ## WordRust product layer
 
-- [ ] Apply WordRust app name, application ID, launcher icon and brand assets.
+- [x] Add repeatable WordRust app identity overlay (application ID and app labels).
+- [ ] Apply final WordRust launcher icon and brand assets.
 - [ ] Establish WordRust theme and accessible light/dark palettes.
 - [ ] Localize app UI into Romanian.
-- [ ] Verify Romanian input, diacritics, spell-check and hyphenation.
+- [ ] Add Romanian spelling and hyphenation to the engine (not present in pinned upstream).
+- [ ] Add Romanian grammar checks only when implemented and tested.
 - [ ] Review file picker, save-as, autosave, share and print flows under WordRust branding.
 
 ## Compatibility and quality
@@ -30,3 +32,5 @@
 ## Release gate
 
 A milestone is complete only when its automated tests pass and its behavior is verified on an Android device or emulator. Upstream feature presence alone does not count as WordRust validation.
+
+See [Romanian proofing gap analysis](ROMANIAN_PROOFING.md) for the confirmed engine limitation and implementation plan.
