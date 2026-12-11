@@ -53,6 +53,15 @@ New-Item -ItemType Directory -Force -Path $romanianDir | Out-Null
 </resources>
 '@ | Set-Content -Path (Join-Path $romanianDir "strings.xml") -Encoding UTF8
 
+$uiScript = Join-Path $repoRoot "scripts/prepare-wordrust-ui.py"
+if (Get-Command python -ErrorAction SilentlyContinue) {
+    python $uiScript
+} elseif (Get-Command py -ErrorAction SilentlyContinue) {
+    py -3 $uiScript
+} else {
+    throw "Python 3 este necesar pentru aplicarea localizarii WordRust. Instaleaza Python 3 si reia scriptul."
+}
+
 Write-Host "Identitatea WordRust si configurarile Android compatibile au fost aplicate."
 Write-Host "Application ID: ro.wordrust.app (debug: ro.wordrust.app.debug)"
 Write-Host "Kotlin 2.4.20, Compose BOM 2026.06.00 si compileSdk 36 sunt setate pentru build local."
