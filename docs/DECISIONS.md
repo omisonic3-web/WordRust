@@ -14,7 +14,7 @@ The upstream Android crate exposes its Rust engine through UniFFI. Do not introd
 
 ## Toolchain
 
-Follow the pinned upstream build configuration. At the selected revision it specifies Rust 1.95, Android API 29 minimum, AGP 9.2.1, Kotlin 2.3.21 and Compose BOM 2026.09.00. These versions are not assumed compatible with older WordRust/LumenStudio build settings; validate the upstream baseline first.
+Follow the pinned upstream build configuration. At the selected revision it specifies Gradle 9.5.1, Rust 1.99.0, Android API 29 minimum, AGP 9.2.1, Kotlin 2.3.21 and Compose BOM 2026.09.00. These versions are not assumed compatible with older WordRust/LumenStudio build settings; validate the upstream baseline first.
 
 ## Licensing
 
