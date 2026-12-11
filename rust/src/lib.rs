@@ -49,10 +49,7 @@ pub struct Paragraph {
 
 impl Paragraph {
     pub fn plain_text(&self) -> String {
-        self.runs
-            .iter()
-            .map(|run| run.text.as_str())
-            .collect()
+        self.runs.iter().map(|run| run.text.as_str()).collect()
     }
 }
 
