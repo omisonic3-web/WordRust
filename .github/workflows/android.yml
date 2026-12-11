@@ -88,7 +88,17 @@ jobs:
                   raise SystemExit("Expected upstream Compose BOM version was not found; refusing an unsafe patch.")
               s = s.replace(old, new, 1)
           p.write_text(s, encoding="utf-8")
-          print("CI Compose BOM pinned to 2026.06.00 for compileSdk 36.")
+
+          # Kotlin 2.3.x is not fully compatible with AGP 9.2.x.
+          s = p.read_text(encoding="utf-8")
+          old_kotlin = 'kotlin = "2.3.21"'
+          new_kotlin = 'kotlin = "2.4.20"'
+          if new_kotlin not in s:
+              if old_kotlin not in s:
+                  raise SystemExit("Expected upstream Kotlin version was not found; refusing an unsafe patch.")
+              s = s.replace(old_kotlin, new_kotlin, 1)
+          p.write_text(s, encoding="utf-8")
+          print("CI Compose BOM pinned to 2026.06.00 and Kotlin to 2.4.20 for AGP 9.2.x / compileSdk 36.")
           PY
 
       - name: Apply WordRust Android branding
