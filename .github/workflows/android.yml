@@ -116,11 +116,11 @@ jobs:
           ro = android / "app/src/main/res/values-ro"
           ro.mkdir(parents=True, exist_ok=True)
           (ro / "strings.xml").write_text(
-              '<?xml version="1.0" encoding="utf-8"?>\\n'
-              '<resources>\\n'
-              '    <string name="app_name">WordRust</string>\\n'
-              '    <string name="open_with">Deschide în WordRust</string>\\n'
-              '</resources>\\n',
+              '<?xml version="1.0" encoding="utf-8"?>\n'
+              '<resources>\n'
+              '    <string name="app_name">WordRust</string>\n'
+              '    <string name="open_with">Deschide în WordRust</string>\n'
+              '</resources>\n',
               encoding="utf-8",
           )
           print("WordRust branding applied to the CI build.")
