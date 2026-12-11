@@ -29,9 +29,10 @@ Open this directory in Android Studio:
 `vendor/wordcraft-android/apps/wordcraft-android/android`
 
 The pinned upstream Android project currently uses:
-- Kotlin and Jetpack Compose.
+- Gradle 9.5.1 and Android Gradle Plugin 9.2.1.
+- Kotlin 2.3.21 and Jetpack Compose (Compose BOM 2026.09.00).
 - Rust native library exposed to Kotlin through UniFFI.
-- Rust 1.95 toolchain.
+- Rust 1.99.0 toolchain (the workspace declares a 1.95 minimum).
 - Android API 29 minimum (Android 10).
 - Android NDK and `cargo-ndk` for native ABI builds.
 
