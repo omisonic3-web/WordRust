@@ -49,7 +49,10 @@ pub struct Paragraph {
 
 impl Paragraph {
     pub fn plain_text(&self) -> String {
-        self.runs.iter().map(|run| run.text.as_str()).collect()
+        self.runs
+            .iter()
+            .map(|run| run.text.as_str())
+            .collect()
     }
 }
 
@@ -77,8 +80,14 @@ mod tests {
     fn paragraph_joins_runs_without_losing_order() {
         let paragraph = Paragraph {
             runs: vec![
-                TextRun { text: "Word".into(), ..Default::default() },
-                TextRun { text: "Rust".into(), ..Default::default() },
+                TextRun {
+                    text: "Word".into(),
+                    ..Default::default()
+                },
+                TextRun {
+                    text: "Rust".into(),
+                    ..Default::default()
+                },
             ],
             ..Default::default()
         };
@@ -90,8 +99,20 @@ mod tests {
         let document = Document {
             title: Some("Test".into()),
             paragraphs: vec![
-                Paragraph { runs: vec![TextRun { text: "First".into(), ..Default::default() }], ..Default::default() },
-                Paragraph { runs: vec![TextRun { text: "Second".into(), ..Default::default() }], ..Default::default() },
+                Paragraph {
+                    runs: vec![TextRun {
+                        text: "First".into(),
+                        ..Default::default()
+                    }],
+                    ..Default::default()
+                },
+                Paragraph {
+                    runs: vec![TextRun {
+                        text: "Second".into(),
+                        ..Default::default()
+                    }],
+                    ..Default::default()
+                },
             ],
         };
         assert_eq!(document.plain_text(), "First\nSecond");
