@@ -1,16 +1,25 @@
 # Technical decisions
 
-## Initial scope
-- Target Android first; keep the core host-testable.
-- Initial document interchange target is DOCX (Office Open XML). Do not promise legacy DOC support in the first release.
-- PDF creation starts with Android's print/PDF pipeline unless a later requirement justifies a dedicated renderer.
+## Product scope
 
-## DOCX library selection
-No third-party DOCX crate has been selected yet. Before adoption, evaluate:
-1. Android NDK target support and dependency tree.
-2. Ability to preserve unknown OOXML ZIP entries and relationships.
-3. Read/write coverage for styles, numbering, tables, drawings and sections.
-4. License compatibility and maintenance activity.
-5. Round-trip results against a checked-in fixture corpus.
+- Android first; offline-first document handling.
+- WordRust owns branding, Romanian localization and product-specific UI.
+- The pinned WordCraft Android project is the selected document engine and Android baseline.
 
-A parser that extracts text is not sufficient for an editable Word-compatible application.
+## Engine integration
+
+Use `vendor/wordcraft-android` as a Git submodule pinned to a reviewed commit. Do not copy upstream source into WordRust or track a moving branch. This keeps provenance clear and makes engine updates reviewable.
+
+The upstream Android crate exposes its Rust engine through UniFFI. Do not introduce a second JNI bridge unless a measured technical requirement justifies it.
+
+## Toolchain
+
+Follow the pinned upstream build configuration. At the selected revision it specifies Rust 1.95, Android API 29 minimum, AGP 9.2.1, Kotlin 2.3.21 and Compose BOM 2026.09.00. These versions are not assumed compatible with older WordRust/LumenStudio build settings; validate the upstream baseline first.
+
+## Licensing
+
+WordRust-specific code remains MIT licensed. WordCraft is MIT OR Apache-2.0. Keep upstream licence files, NOTICE, ATTRIBUTION and third-party font/icon licences intact. Any new assets must have documented redistribution rights.
+
+## Compatibility policy
+
+Do not infer supported formats from crate names alone. WordRust compatibility is defined by app-level tests and a regression corpus. Tests must cover read/write round trips and preservation of content the UI does not edit.
