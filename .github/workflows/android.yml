@@ -152,6 +152,9 @@ jobs:
           print("WordRust branding applied to the CI build.")
           PY
 
+      - name: Apply Romanian WordRust start-screen localization
+        run: python3 scripts/prepare-wordrust-ui.py
+
       - name: Build debug APK (ARM64 + x86_64)
         working-directory: vendor/wordcraft-android/apps/wordcraft-android/android
         run: |
