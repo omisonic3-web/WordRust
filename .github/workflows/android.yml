@@ -43,9 +43,8 @@ jobs:
       - name: Install Android SDK and NDK
         run: |
           yes | sdkmanager --licenses >/dev/null
-          # Android API 37 is currently distributed through the preview SDK channel.
-          sdkmanager --channel=3 "platforms;android-37"
-          sdkmanager "ndk;29.0.14206865"
+          # Use the latest stable Android platform available on hosted runners.
+          sdkmanager "platforms;android-36" "ndk;29.0.14206865"
 
       - name: Install Rust toolchain and Android targets
         run: |
@@ -64,6 +63,17 @@ jobs:
           workspaces: |
             vendor/wordcraft-android -> vendor/wordcraft-android/target
           key: wordrust-android
+
+      - name: Apply CI-compatible Android SDK level
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("vendor/wordcraft-android/apps/wordcraft-android/android/app/build.gradle.kts")
+          s = p.read_text()
+          if "compileSdk = 37" not in s:
+              raise SystemExit("Expected upstream compileSdk = 37 was not found")
+          p.write_text(s.replace("compileSdk = 37", "compileSdk = 36", 1))
+          PY
 
       - name: Apply WordRust Android branding
         shell: bash
