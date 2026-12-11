@@ -1,0 +1,18 @@
+# Android / Gradle
+.gradle/
+.idea/
+local.properties
+**/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.jks
+*.keystore
+# Rust
+/target/
+**/target/
+Cargo.lock
+# Local/editor
+.DS_Store
+Thumbs.db
+*.iml
