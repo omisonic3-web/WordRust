@@ -1,6 +1,6 @@
-# Windows Android build (baseline validation)
+# Windows Android build (WordRust debug APK)
 
-This procedure builds the pinned upstream Android baseline from a WordRust checkout. It is a technical validation build; the APK still identifies itself as **WordCraft**, not WordRust. Do not publish it as a WordRust release.
+This procedure prepares the pinned WordCraft engine with the WordRust application ID and branding overlay, then builds a debug APK. It is a development build, not a signed production release.
 
 ## 1. Checkout
 
@@ -24,12 +24,12 @@ The submodule must resolve to the commit recorded in `docs/WORDCRAFT_INTEGRATION
 
 Install Android Studio with the embedded JDK 21, then open SDK Manager and install:
 
-- Android SDK Platform 37 (the app's compileSdk).
+- Android SDK Platform 36 (the local build overlay's compileSdk).
 - Android SDK Build-Tools (latest compatible version).
 - NDK (Side by side) **29.0.14206865**.
 - Android SDK Command-line Tools (latest).
 
-The upstream app sets minSdk 29 (Android 10) and targetSdk 36.
+The app uses minSdk 29 (Android 10) and targetSdk 36. The preparation script applies compileSdk 36, Kotlin 2.4.20 and Compose BOM 2026.06.00 for a reproducible local build with AGP 9.2.1.
 
 ## 3. Rust toolchain
 
@@ -44,7 +44,17 @@ cargo install cargo-ndk --version 4.1.2 --locked
 
 The workspace declares a Rust 1.95 minimum, while the pinned repository's `rust-toolchain.toml` selects 1.99.0. Use the pinned toolchain for reproducible builds.
 
-## 4. Build the ARM64 debug APK
+## 4. Apply WordRust setup and build the ARM64 debug APK
+
+From the WordRust repository root, run:
+
+```powershell
+.\\scripts\\prepare-wordrust.ps1
+```
+
+This applies the WordRust package identity, app label and local Android toolchain compatibility overrides. It changes only the checked-out submodule working tree; it does not rewrite the pinned upstream commit.
+
+Then build:
 
 ```powershell
 cd vendor/wordcraft-android/apps/wordcraft-android/android
@@ -73,4 +83,4 @@ Do not commit `local.properties`.
 
 ## Validation boundary
 
-A successful build confirms that the pinned engine and upstream Android shell compile on the machine. It does not yet validate WordRust branding, Romanian localization/proofing, or WordRust-specific DOCX round trips. Those remain separate milestones.
+A successful build confirms that the WordRust-branded debug variant and pinned engine compile on the machine. It does not by itself prove DOCX round-trip fidelity, Romanian spell-checking or production readiness. Those require the regression tests and device validation listed in the roadmap.
