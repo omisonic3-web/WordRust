@@ -5,6 +5,8 @@ $androidRoot = Join-Path $repoRoot "vendor/wordcraft-android/apps/wordcraft-andr
 $gradleFile = Join-Path $androidRoot "app/build.gradle.kts"
 $stringsFile = Join-Path $androidRoot "app/src/main/res/values/strings.xml"
 $settingsFile = Join-Path $androidRoot "settings.gradle.kts"
+$appGradleFile = Join-Path $androidRoot "app/build.gradle.kts"
+$versionsFile = Join-Path $androidRoot "gradle/libs.versions.toml"
 $romanianDir = Join-Path $androidRoot "app/src/main/res/values-ro"
 
 foreach ($file in @($gradleFile, $stringsFile, $settingsFile)) {
@@ -33,6 +35,15 @@ $settings = Get-Content -Raw -Encoding UTF8 $settingsFile
 $settings = $settings.Replace('rootProject.name = "WordCraft"', 'rootProject.name = "WordRust"')
 Set-Content -Path $settingsFile -Value $settings -Encoding UTF8
 
+# Use stable Android SDK and Kotlin/Compose versions compatible with AGP 9.2.1.
+$appGradle = Get-Content -Raw -Encoding UTF8 $appGradleFile
+$appGradle = $appGradle.Replace('compileSdk = 37', 'compileSdk = 36')
+Set-Content -Path $appGradleFile -Value $appGradle -Encoding UTF8
+$versions = Get-Content -Raw -Encoding UTF8 $versionsFile
+$versions = $versions.Replace('kotlin = "2.3.21"', 'kotlin = "2.4.20"')
+$versions = $versions.Replace('composeBom = "2026.09.00"', 'composeBom = "2026.06.00"')
+Set-Content -Path $versionsFile -Value $versions -Encoding UTF8
+
 New-Item -ItemType Directory -Force -Path $romanianDir | Out-Null
 @'
 <?xml version="1.0" encoding="utf-8"?>
@@ -42,7 +53,8 @@ New-Item -ItemType Directory -Force -Path $romanianDir | Out-Null
 </resources>
 '@ | Set-Content -Path (Join-Path $romanianDir "strings.xml") -Encoding UTF8
 
-Write-Host "Identitatea WordRust a fost aplicata."
+Write-Host "Identitatea WordRust si configurarile Android compatibile au fost aplicate."
 Write-Host "Application ID: ro.wordrust.app (debug: ro.wordrust.app.debug)"
+Write-Host "Kotlin 2.4.20, Compose BOM 2026.06.00 si compileSdk 36 sunt setate pentru build local."
 Write-Host "Namespace-ul Kotlin upstream a ramas neschimbat pentru a evita ruperea binding-urilor."
 Write-Host "Deschide proiectul: vendor/wordcraft-android/apps/wordcraft-android/android"
