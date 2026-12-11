@@ -1,0 +1,125 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  android:
+    name: Build WordRust APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout (including pinned WordCraft engine)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK and NDK
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platforms;android-37" "build-tools;37.0.0" "ndk;29.0.14206865"
+
+      - name: Install Rust toolchain and Android targets
+        run: |
+          rustup toolchain install 1.99.0 --profile minimal \
+            --target aarch64-linux-android \
+            --target x86_64-linux-android
+          rustup default 1.99.0
+          rustup show active-toolchain
+
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --version 4.1.2 --locked
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            vendor/wordcraft-android -> vendor/wordcraft-android/target
+          key: wordrust-android
+
+      - name: Apply WordRust Android branding
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          android = Path("vendor/wordcraft-android/apps/wordcraft-android/android")
+          gradle = android / "app/build.gradle.kts"
+          strings = android / "app/src/main/res/values/strings.xml"
+          settings = android / "settings.gradle.kts"
+
+          for path in (gradle, strings, settings):
+              if not path.is_file():
+                  raise SystemExit(f"Required Android project file missing: {path}")
+
+          text = gradle.read_text(encoding="utf-8")
+          old_id = 'applicationId = "io.github.artcraftandroid.wordcraft"'
+          new_id = 'applicationId = "ro.wordrust.app"'
+          if new_id not in text:
+              if old_id not in text:
+                  raise SystemExit("Could not identify the upstream applicationId; refusing an unsafe patch.")
+              text = text.replace(old_id, new_id, 1)
+          gradle.write_text(text, encoding="utf-8")
+
+          text = strings.read_text(encoding="utf-8")
+          text = text.replace('<string name="app_name">WordCraft</string>',
+                              '<string name="app_name">WordRust</string>')
+          text = text.replace('<string name="open_with">Open in WordCraft</string>',
+                              '<string name="open_with">Open in WordRust</string>')
+          if '<string name="app_name">WordRust</string>' not in text:
+              raise SystemExit("Could not apply the WordRust app label.")
+          strings.write_text(text, encoding="utf-8")
+
+          text = settings.read_text(encoding="utf-8")
+          text = text.replace('rootProject.name = "WordCraft"',
+                              'rootProject.name = "WordRust"')
+          settings.write_text(text, encoding="utf-8")
+
+          ro = android / "app/src/main/res/values-ro"
+          ro.mkdir(parents=True, exist_ok=True)
+          (ro / "strings.xml").write_text(
+              '<?xml version="1.0" encoding="utf-8"?>\\n'
+              '<resources>\\n'
+              '    <string name="app_name">WordRust</string>\\n'
+              '    <string name="open_with">Deschide în WordRust</string>\\n'
+              '</resources>\\n',
+              encoding="utf-8",
+          )
+          print("WordRust branding applied to the CI build.")
+          PY
+
+      - name: Build debug APK (ARM64 + x86_64)
+        working-directory: vendor/wordcraft-android/apps/wordcraft-android/android
+        run: |
+          ./gradlew assembleDebug "-Pwordcraft.abis=arm64-v8a,x86_64" --no-daemon --stacktrace
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: WordRust-debug-apk
+          path: vendor/wordcraft-android/apps/wordcraft-android/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
