@@ -1,6 +1,6 @@
 # Windows Android build (WordRust debug APK)
 
-This procedure prepares the pinned WordCraft engine with the WordRust application ID and branding overlay, then builds a debug APK. It is a development build, not a signed production release.
+This procedure prepares the pinned WordCraft engine with the WordRust application ID, branding and Romanian start-screen overlay, then builds a debug APK. It is a development build, not a signed production release.
 
 ## 1. Checkout
 
@@ -20,11 +20,13 @@ git submodule update --init --recursive
 
 The submodule must resolve to the commit recorded in `docs/WORDCRAFT_INTEGRATION.md`.
 
-## 2. Android Studio SDK
+## 2. Install prerequisites
 
-Install Android Studio with the embedded JDK 21, then open SDK Manager and install:
+Install Android Studio with the embedded JDK 21, plus Python 3 (available as `python` or the Windows launcher `py -3`).
 
-- Android SDK Platform 36 (the local build overlay's compileSdk).
+In Android Studio > SDK Manager, install:
+
+- Android SDK Platform 36.
 - Android SDK Build-Tools (latest compatible version).
 - NDK (Side by side) **29.0.14206865**.
 - Android SDK Command-line Tools (latest).
@@ -49,10 +51,10 @@ The workspace declares a Rust 1.95 minimum, while the pinned repository's `rust-
 From the WordRust repository root, run:
 
 ```powershell
-.\\scripts\\prepare-wordrust.ps1
+.\scripts\prepare-wordrust.ps1
 ```
 
-This applies the WordRust package identity, app label and local Android toolchain compatibility overrides. It changes only the checked-out submodule working tree; it does not rewrite the pinned upstream commit.
+The script applies the WordRust package identity, app label, Romanian “Open with” label, local Android toolchain compatibility overrides and Romanian start-screen translations. It changes only the checked-out submodule working tree; it does not rewrite the pinned upstream commit. Python 3 is required for the Romanian UI overlay.
 
 Then build:
 
@@ -83,4 +85,4 @@ Do not commit `local.properties`.
 
 ## Validation boundary
 
-A successful build confirms that the WordRust-branded debug variant and pinned engine compile on the machine. It does not by itself prove DOCX round-trip fidelity, Romanian spell-checking or production readiness. Those require the regression tests and device validation listed in the roadmap.
+GitHub Actions builds the branded debug APK for ARM64 and x86_64 and runs the Android unit-test task. A successful build does not by itself prove DOCX round-trip fidelity, Romanian spell-checking or production readiness. Those require dedicated regression fixtures and device validation.
