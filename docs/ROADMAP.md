@@ -30,7 +30,9 @@
 
 - [x] Add Romanian Hunspell parser, dictionary discovery, diacritics, missing-dictionary and hyphenation regression tests (210 proofing tests passed in Android CI).
 - [ ] Verify dictionary installation on first launch, app upgrade and offline startup on physical Android devices.
-- [x] Audit the pinned upstream DOCX round-trip and package-part passthrough test suites; document existing coverage and WordRust-specific gaps (`docs/DOCX_ENGINE_AUDIT.md`).\n- [ ] Create DOCX regression fixtures with Romanian text, diacritics and `w:lang="ro-RO"`.
+- [x] Audit the pinned upstream DOCX round-trip and package-part passthrough test suites; document existing coverage and WordRust-specific gaps (`docs/DOCX_ENGINE_AUDIT.md`).
+- [x] Add generated WordRust DOCX round-trip tests for Romanian paragraph/table text, `ro-RO` language metadata, and embedded PNG media (CI run 48998039456).
+- [ ] Expand coverage with real-world Romanian DOCX fixtures, sections, headers/footers and unknown OOXML parts.
 - [ ] Test open-edit-save-reopen for paragraphs, character formatting and paragraph formatting.
 - [ ] Test lists, tables, images, sections, headers and footers.
 - [ ] Test PDF export/print and document sharing.
@@ -40,6 +42,6 @@
 
 ## Release gate
 
-A milestone is complete only when its automated tests pass and its behavior is verified on an Android device or emulator. The Android workflow run [48982440675](https://github.com/omisonic3-web/WordRust/actions/runs/48982440675) passed all 210 patched proofing crate tests, Android unit tests and debug APK compilation. This does not yet establish physical-device behavior or DOCX round-trip correctness.
+A milestone is complete only when its automated tests pass and its behavior is verified on an Android device or emulator. The Android workflow run [48998039456](https://github.com/omisonic3-web/WordRust/actions/runs/48998039456) passed the Romanian DOCX paragraph/table/image regression tests, all 210 patched proofing crate tests, Android unit tests and debug APK compilation for ARM64 and x86_64. This does not yet establish physical-device behavior, Android SAF correctness, or broad compatibility with external DOCX files.
 
 See [Romanian proofing](ROMANIAN_PROOFING.md) for implementation details, tests and remaining limitations.
