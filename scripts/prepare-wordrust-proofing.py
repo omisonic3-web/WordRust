@@ -36,10 +36,10 @@ patch(LANG,
 
 patch(LIB, "pub mod ru;\npub mod tr;", "pub mod ru;\npub mod ro;\npub mod tr;", "proof modules")
 patch(HYPHEN, "    if lang == ProofLang::Pl {",
-"    // Until Romanian patterns are added, never apply English syllable patterns to Romanian text.\\n    if lang == ProofLang::Ro {\\n        return (vec![], Source::None);\\n    }\\n    if lang == ProofLang::Pl {", "Romanian hyphenation fallback")
+"    // Until Romanian patterns are added, never apply English syllable patterns to Romanian text.\n    if lang == ProofLang::Ro {\n        return (vec![], Source::None);\n    }\n    if lang == ProofLang::Pl {", "Romanian hyphenation fallback")
 patch(HYPHEN,
-"    #[test]\\n    fn bulgarian_words_follow_the_bulgarian_rules() {",
-"    #[test]\\n    fn romanian_without_patterns_never_uses_english_hyphenation() {\\n        for word in [\\\"hyphenation\\\", \\\"typography\\\", \\\"internationalization\\\"] {\\n            assert!(hyphen_points_in(word, &Limits::default(), ProofLang::Ro).is_empty(), \\\"{word}\\\");\\n        }\\n    }\\n\\n    #[test]\\n    fn bulgarian_words_follow_the_bulgarian_rules() {", "Romanian hyphenation regression test")
+"    #[test]\n    fn bulgarian_words_follow_the_bulgarian_rules() {",
+"    #[test]\n    fn romanian_without_patterns_never_uses_english_hyphenation() {\n        for word in [\"hyphenation\", \"typography\", \"internationalization\"] {\n            assert!(hyphen_points_in(word, &Limits::default(), ProofLang::Ro).is_empty(), \"{word}\");\n        }\n    }\n\n    #[test]\n    fn bulgarian_words_follow_the_bulgarian_rules() {", "Romanian hyphenation regression test")
 
 patch(LIB, "    tr::reload_dictionary();\n    DICTIONARY_GENERATION.fetch_add(1, Ordering::Relaxed);",
 "    tr::reload_dictionary();\n    ro::reload_dictionary();\n    DICTIONARY_GENERATION.fetch_add(1, Ordering::Relaxed);", "dictionary reload")
