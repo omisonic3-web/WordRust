@@ -133,7 +133,7 @@ fn known(d: &AffixDict, word: &str) -> bool {
 mod tests {
     use super::*;
     const AFF: &str = "SET UTF-8\nTRY abcdefghijklmnopqrstuvwxyzăâîșț\nSFX S Y 1\nSFX S 0 i .\n";
-    const DIC: &str = "12\ncasă\ncopil/S\nșcoală\ncarte\nromân\nlimbă\npâine\nmăr\nțăran\nînger\ncâine\nfrumos\n";
+    const DIC: &str = "13\ncasă\ncopil/S\nșcoală\ncarte\nromân\nlimbă\npâine\nmăr\nțăran\nînger\ncâine\nfrumos\nmail\n";
 
     fn test_dict() -> AffixDict {
         AffixDict::from_hunspell(AFF, DIC, &[]).expect("small UTF-8 test dictionary is valid")
