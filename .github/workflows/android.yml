@@ -37,13 +37,11 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          # Avoid the obsolete "tools" package used by the action's default configuration.
           packages: "platform-tools"
 
       - name: Install Android SDK and NDK
         run: |
           yes | sdkmanager --licenses >/dev/null
-          # Use the latest stable Android platform available on hosted runners.
           sdkmanager "platforms;android-36" "ndk;29.0.14206865"
 
       - name: Install Rust toolchain and Android targets
@@ -87,10 +85,6 @@ jobs:
               if old not in s:
                   raise SystemExit("Expected upstream Compose BOM version was not found; refusing an unsafe patch.")
               s = s.replace(old, new, 1)
-          p.write_text(s, encoding="utf-8")
-
-          # Kotlin 2.3.x is not fully compatible with AGP 9.2.x.
-          s = p.read_text(encoding="utf-8")
           old_kotlin = 'kotlin = "2.3.21"'
           new_kotlin = 'kotlin = "2.4.20"'
           if new_kotlin not in s:
@@ -98,7 +92,7 @@ jobs:
                   raise SystemExit("Expected upstream Kotlin version was not found; refusing an unsafe patch.")
               s = s.replace(old_kotlin, new_kotlin, 1)
           p.write_text(s, encoding="utf-8")
-          print("CI Compose BOM pinned to 2026.06.00 and Kotlin to 2.4.20 for AGP 9.2.x / compileSdk 36.")
+          print("CI Compose BOM pinned to 2026.06.00 and Kotlin to 2.4.20.")
           PY
 
       - name: Apply WordRust Android branding
@@ -155,10 +149,13 @@ jobs:
       - name: Apply Romanian WordRust start-screen localization
         run: python3 scripts/prepare-wordrust-ui.py
 
+      - name: Run Android unit tests
+        working-directory: vendor/wordcraft-android/apps/wordcraft-android/android
+        run: ./gradlew testDebugUnitTest --no-daemon --stacktrace
+
       - name: Build debug APK (ARM64 + x86_64)
         working-directory: vendor/wordcraft-android/apps/wordcraft-android/android
-        run: |
-          ./gradlew assembleDebug "-Pwordcraft.abis=arm64-v8a,x86_64" --no-daemon --stacktrace
+        run: ./gradlew assembleDebug "-Pwordcraft.abis=arm64-v8a,x86_64" --no-daemon --stacktrace
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
