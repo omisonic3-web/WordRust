@@ -62,6 +62,15 @@ if (Get-Command python -ErrorAction SilentlyContinue) {
     throw "Python 3 este necesar pentru aplicarea localizarii WordRust. Instaleaza Python 3 si reia scriptul."
 }
 
+$proofingScript = Join-Path $repoRoot "scripts/prepare-wordrust-proofing.py"
+if (Get-Command python -ErrorAction SilentlyContinue) {
+    python $proofingScript
+} elseif (Get-Command py -ErrorAction SilentlyContinue) {
+    py -3 $proofingScript
+} else {
+    throw "Python 3 este necesar pentru integrarea verificarii ortografice romanesti."
+}
+
 Write-Host "Identitatea WordRust si configurarile Android compatibile au fost aplicate."
 Write-Host "Application ID: ro.wordrust.app (debug: ro.wordrust.app.debug)"
 Write-Host "Kotlin 2.4.20, Compose BOM 2026.06.00 si compileSdk 36 sunt setate pentru build local."
