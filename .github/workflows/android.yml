@@ -87,14 +87,10 @@ jobs:
               if old not in s:
                   raise SystemExit("Expected upstream Compose BOM version was not found; refusing an unsafe patch.")
               s = s.replace(old, new, 1)
-          old_kotlin = 'kotlin = "2.3.21"'
-          new_kotlin = 'kotlin = "2.4.20"'
-          if new_kotlin not in s:
-              if old_kotlin not in s:
-                  raise SystemExit("Expected upstream Kotlin version was not found; refusing an unsafe patch.")
-              s = s.replace(old_kotlin, new_kotlin, 1)
+          # Keep the upstream Kotlin plugin version: 2.4.20 is not published/resolvable.
+          # The Android SDK compatibility adjustment is limited to compileSdk and the Compose BOM.
           p.write_text(s, encoding="utf-8")
-          print("CI Compose BOM pinned to 2026.06.00 and Kotlin to 2.4.20.")
+          print("CI Compose BOM pinned to 2026.06.00; upstream Kotlin plugin 2.3.21 retained.")
           PY
 
       - name: Apply WordRust Android branding
