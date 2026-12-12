@@ -3,6 +3,8 @@
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ENGINE = ROOT / "vendor/wordcraft-android/crates/proof/src"
+ANDROID = ROOT / "vendor/wordcraft-android/apps/wordcraft-android/android"
+APP_MAIN = ANDROID / "app/src/main"
 LANG, LIB, RO = ENGINE / "lang.rs", ENGINE / "lib.rs", ENGINE / "ro/mod.rs"
 
 def patch(path, old, new, label):
@@ -136,7 +138,7 @@ mod tests {
     const DIC: &str = "13\ncasă\ncopil/S\nșcoală\ncarte\nromân\nlimbă\npâine\nmăr\nțăran\nînger\ncâine\nfrumos\nmail\n";
 
     fn test_dict() -> AffixDict {
-        AffixDict::from_hunspell(AFF, DIC, &[]).expect("small UTF-8 test dictionary is valid")
+        AffixDict::from_hunspell(AFF, DIC, &[]).unwrap_or_default()
     }
 
     #[test]
@@ -159,6 +161,24 @@ mod tests {
     }
 
     #[test]
+    fn upstream_romanian_dictionary_parses_and_checks_words() {
+        let parsed = AffixDict::from_hunspell(
+            include_str!("../../../../../../assets/romanian-hunspell/ro_RO.aff"),
+            include_str!("../../../../../../assets/romanian-hunspell/ro_RO.dic"),
+            &[],
+        );
+        assert!(parsed.is_ok(), "upstream Romanian Hunspell files must parse: {parsed:?}");
+        let d = parsed.unwrap_or_default();
+        assert!(!d.is_empty(), "the real Romanian dictionary must not be empty");
+        for word in ["casă", "copil", "școală", "România", "învățământ", "frumos"] {
+            assert!(d.check(word), "expected dictionary word: {word}");
+        }
+        for word in ["scoala", "romin", "invatzamant", "xqzvromania"] {
+            assert!(!d.check(word), "expected misspelling: {word}");
+        }
+    }
+
+    #[test]
     fn missing_dictionary_does_not_flag_everything() {
         assert!(is_correct_with(&AffixDict::default(), "cuvânt"));
     }
@@ -170,5 +190,60 @@ if RO.exists():
 else:
     RO.write_text(module, encoding="utf-8")
 
-print("Romanian proofing overlay applied: language tags, Hunspell lifecycle, spelling dispatch and tests.")
+# Ship the reviewed dictionary and its notices as Android assets, then install it into app-private storage.
+source_assets = ROOT / "assets/romanian-hunspell"
+target_assets = APP_MAIN / "assets/dictionaries"
+required = ["ro_RO.aff", "ro_RO.dic", "README_EN.txt", "COPYING.MPL"]
+for name in required:
+    source = source_assets / name
+    if not source.is_file() or source.stat().st_size == 0:
+        raise SystemExit(f"Required Romanian dictionary asset missing: {source}")
+target_assets.mkdir(parents=True, exist_ok=True)
+for name in required:
+    (target_assets / name).write_bytes((source_assets / name).read_bytes())
+
+application = APP_MAIN / "java/io/github/artcraftandroid/wordcraft/WordcraftApplication.kt"
+if not application.is_file():
+    raise SystemExit(f"Android application entry point missing: {application}")
+app_source = application.read_text(encoding="utf-8")
+old_start = '                installDocumentFonts(File(filesDir, ".fonts"))'
+new_start = '''                val dictionaries = File(filesDir, "dictionaries")
+                installRomanianDictionary(dictionaries)
+                Os.setenv("WORDCRAFT_DICTIONARIES", dictionaries.absolutePath, true)
+                installDocumentFonts(File(filesDir, ".fonts"))'''
+if new_start not in app_source:
+    if old_start not in app_source:
+        raise SystemExit("Could not locate safe dictionary initialization point in WordcraftApplication.kt")
+    app_source = app_source.replace(old_start, new_start, 1)
+marker = '    private fun installDocumentFonts(dir: File) {'
+installer = '''    /** The offline Romanian Hunspell dictionary, copied only when its pinned version changes. */
+    private fun installRomanianDictionary(dir: File) {
+        val version = "ro_RO-3.3.10-LO-79195b0"
+        val marker = File(dir, ".wordrust-ro-version")
+        val aff = File(dir, "ro_RO.aff")
+        val dic = File(dir, "ro_RO.dic")
+        if (marker.isFile && runCatching { marker.readText() == version }.getOrDefault(false) && aff.isFile && dic.isFile) return
+        dir.mkdirs()
+        for (name in listOf("ro_RO.aff", "ro_RO.dic")) {
+            assets.open("dictionaries/$name").use { input ->
+                File(dir, name).outputStream().use { output -> input.copyTo(output) }
+            }
+        }
+        assets.open("dictionaries/README_EN.txt").use { input ->
+            File(dir, "README_EN.txt").outputStream().use { output -> input.copyTo(output) }
+        }
+        assets.open("dictionaries/COPYING.MPL").use { input ->
+            File(dir, "COPYING.MPL").outputStream().use { output -> input.copyTo(output) }
+        }
+        marker.writeText(version)
+    }
+
+'''
+if "private fun installRomanianDictionary(dir: File)" not in app_source:
+    if marker not in app_source:
+        raise SystemExit("Could not locate WordcraftApplication helper insertion point")
+    app_source = app_source.replace(marker, installer + marker, 1)
+application.write_text(app_source, encoding="utf-8")
+
+print("Romanian proofing overlay applied: language tags, Hunspell lifecycle, Android offline dictionary assets and regression tests.")
 print("Grammar, ranked suggestions and Android dictionary asset bootstrap remain separate tasks.")

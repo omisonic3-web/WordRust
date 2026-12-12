@@ -58,3 +58,14 @@ The engine's existing directory search is suitable for this design, but the Andr
 ## Current implementation boundary
 
 The above is a source-verified integration design, not an implementation claim. The pinned submodule is a Git link in WordRust; editing its source through the ordinary WordRust file API would not change the pinned engine commit. The maintained implementation must therefore be delivered as a reproducible patch/overlay applied to the exact pinned revision (or as a separately maintained fork with a new pinned commit), and CI must compile and test that patched engine. Until that is done, Romanian spell-check remains unavailable.
+
+
+## Romanian Hunspell data selected
+
+WordRust now uses the Romanian Hunspell package, version 3.3.10, from the LibreOffice dictionaries repository. The source revision is pinned to `79195b017e6d70151337856c59e7d13d311d6630`; the original `ro_RO.aff` and `ro_RO.dic` blobs are preserved unchanged. The package is tri-licensed GPL 2.0 / LGPL 2.1 / MPL 1.1. WordRust elects the MPL 1.1 option for these dictionary data files and includes the complete `COPYING.MPL` text and upstream `README_EN.txt` attribution in `assets/romanian-hunspell`. See `assets/romanian-hunspell/NOTICE.md` for the pinned provenance and blob identifiers.
+
+The proofing overlay now adds `ProofLang::Ro`, Romanian tag aliases, dictionary reload/reporting, the missing-dictionary identifier, Romanian spelling dispatch and a Romanian issue message. Grammar checks and ranked suggestions are deliberately not advertised yet.
+
+The Android overlay copies the approved dictionary and notices into app assets. At first launch or after a dictionary-version change, `WordcraftApplication` copies the two Hunspell files into the app-private `files/dictionaries` folder and sets `WORDCRAFT_DICTIONARIES` before creating the Rust session. This keeps spell-check available offline and avoids requiring a system Hunspell installation or shared-storage permission.
+
+The regression suite includes a parser/word-recognition test against the actual upstream Romanian files, plus synthetic tests for diacritics, inflections, case handling and missing-dictionary behavior. This integration is not considered verified until the Android workflow's patched-engine test and APK build both pass. Physical-device checks and document-level DOCX tests remain outstanding.
