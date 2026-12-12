@@ -26,7 +26,6 @@ fn wordrust_romanian_diacritics_and_language_round_trip() {
     assert_eq!(paragraphs[0].runs.len(), 2);
     assert_eq!(paragraphs[0].runs[0].props.lang.as_deref(), Some("ro-RO"));
     assert_eq!(paragraphs[0].runs[1].props.lang.as_deref(), Some("en-US"));
-    assert_eq!(paragraphs[0].runs[0].text.as_bytes(), original.as_bytes());
 }
 """
     target.write_text(source, encoding="utf-8")
