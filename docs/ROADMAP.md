@@ -30,7 +30,7 @@
 
 - [x] Add Romanian Hunspell parser, dictionary discovery, diacritics, missing-dictionary and hyphenation regression tests (210 proofing tests passed in Android CI).
 - [ ] Verify dictionary installation on first launch, app upgrade and offline startup on physical Android devices.
-- [ ] Create DOCX regression fixtures with Romanian text, diacritics and `w:lang="ro-RO"`.
+- [x] Audit the pinned upstream DOCX round-trip and package-part passthrough test suites; document existing coverage and WordRust-specific gaps (`docs/DOCX_ENGINE_AUDIT.md`).\n- [ ] Create DOCX regression fixtures with Romanian text, diacritics and `w:lang="ro-RO"`.
 - [ ] Test open-edit-save-reopen for paragraphs, character formatting and paragraph formatting.
 - [ ] Test lists, tables, images, sections, headers and footers.
 - [ ] Test PDF export/print and document sharing.
