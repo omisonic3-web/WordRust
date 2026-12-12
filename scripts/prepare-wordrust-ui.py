@@ -127,17 +127,17 @@ PALETTE_REPLACEMENTS = {
     'Text(title, color = WordColors.OnSurface, fontSize = 14.sp, modifier = Modifier.padding(start = 16.dp))':
         'Text(wordRustLabel(title), color = WordColors.OnSurface, fontSize = 14.sp, modifier = Modifier.padding(start = 16.dp))',
     'Text("The $tab tab is on its way.", color = WordColors.OnSurface, fontSize = 15.sp)':
-        'Text("Fila \${wordRustLabel(tab)} va fi disponibilă în curând.", color = WordColors.OnSurface, fontSize = 15.sp)',
+        'Text("Fila ${wordRustLabel(tab)} va fi disponibilă în curând.", color = WordColors.OnSurface, fontSize = 15.sp)',
     'contentDescription = "$tab tab"':
-        'contentDescription = "Fila \${wordRustLabel(tab)}"',
+        'contentDescription = "Fila ${wordRustLabel(tab)}"',
     'contentDescription = "Tab menu, $tab selected"':
-        'contentDescription = "Meniu file, \${wordRustLabel(tab)} selectată"',
+        'contentDescription = "Meniu file, ${wordRustLabel(tab)} selectată"',
     'contentDescription = "$label list item"':
-        'contentDescription = "\${wordRustLabel(label)}"',
+        'contentDescription = "${wordRustLabel(label)}"',
     'if (label != null) contentDescription = label':
         'if (label != null) contentDescription = wordRustLabel(label)',
     'contentDescription = description ?: "$label menu"':
-        'contentDescription = description ?: "Meniu \${wordRustLabel(label)}"',
+        'contentDescription = description ?: "Meniu ${wordRustLabel(label)}"',
 }
 for old, new in PALETTE_REPLACEMENTS.items():
     if old not in palette:
