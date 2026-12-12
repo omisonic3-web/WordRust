@@ -85,7 +85,7 @@ LABELS = {
 
 KOTLIN_LABEL_HELPER = """// WordRust display labels; internal command IDs and state keys remain upstream-compatible.
 private fun wordRustLabel(value: String): String = when (value) {
-""" + "".join(f'    "{key}" -> "{value}"\\n' for key, value in LABELS.items()) + """    else -> value
+""" + "".join(f'    "{key}" -> "{value}"\n' for key, value in LABELS.items()) + """    else -> value
 }
 
 """
