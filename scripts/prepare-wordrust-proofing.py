@@ -5,7 +5,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ENGINE = ROOT / "vendor/wordcraft-android/crates/proof/src"
 ANDROID = ROOT / "vendor/wordcraft-android/apps/wordcraft-android/android"
 APP_MAIN = ANDROID / "app/src/main"
-LANG, LIB, RO = ENGINE / "lang.rs", ENGINE / "lib.rs", ENGINE / "ro/mod.rs"
+LANG, LIB, HYPHEN, RO = ENGINE / "lang.rs", ENGINE / "lib.rs", ENGINE / "hyphen.rs", ENGINE / "ro/mod.rs"
 
 def patch(path, old, new, label):
     s = path.read_text(encoding="utf-8")
@@ -15,7 +15,7 @@ def patch(path, old, new, label):
         raise SystemExit(f"Upstream anchor missing in {label}: {old[:80]!r}")
     path.write_text(s.replace(old, new, 1), encoding="utf-8")
 
-for p in (LANG, LIB):
+for p in (LANG, LIB, HYPHEN):
     if not p.is_file():
         raise SystemExit(f"Missing pinned engine source: {p}")
 
@@ -35,8 +35,21 @@ patch(LANG,
 "        for t in [\"ro\", \"ro-RO\", \"RO_ro\", \"ron\", \" ro-RO \"] {\n            assert_eq!(ProofLang::from_tag(Some(t)), ProofLang::Ro, \"{t}\");\n        }\n        assert_eq!(ProofLang::Ro.code(), \"ro\");\n        assert!(ProofLang::Ro.is_proofed() && ProofLang::PROOFED.contains(&ProofLang::Ro));\n        for t in [\"fr-FR\", \"de\", \"x-none\", \"ja-JP\", \"plx\", \"bgx\", \"trx\", \"csx\", \"e\", \"-\"] {", "tag tests")
 
 patch(LIB, "pub mod ru;\npub mod tr;", "pub mod ru;\npub mod ro;\npub mod tr;", "proof modules")
+patch(HYPHEN, "    if lang == ProofLang::Pl {",
+"    // Until Romanian patterns are added, never apply English syllable patterns to Romanian text.\\n    if lang == ProofLang::Ro {\\n        return (vec![], Source::None);\\n    }\\n    if lang == ProofLang::Pl {", "Romanian hyphenation fallback")
+patch(HYPHEN,
+"    #[test]\\n    fn bulgarian_words_follow_the_bulgarian_rules() {",
+"    #[test]\\n    fn romanian_without_patterns_never_uses_english_hyphenation() {\\n        for word in [\\\"hyphenation\\\", \\\"typography\\\", \\\"internationalization\\\"] {\\n            assert!(hyphen_points_in(word, &Limits::default(), ProofLang::Ro).is_empty(), \\\"{word}\\\");\\n        }\\n    }\\n\\n    #[test]\\n    fn bulgarian_words_follow_the_bulgarian_rules() {", "Romanian hyphenation regression test")
+
 patch(LIB, "    tr::reload_dictionary();\n    DICTIONARY_GENERATION.fetch_add(1, Ordering::Relaxed);",
 "    tr::reload_dictionary();\n    ro::reload_dictionary();\n    DICTIONARY_GENERATION.fetch_add(1, Ordering::Relaxed);", "dictionary reload")
+patch(LIB,
+"        assert_eq!(found.last().map(|(lang, _)| *lang), Some(ProofLang::Tr));",
+"        assert_eq!(found.last().map(|(lang, _)| *lang), Some(ProofLang::Ro));", "installed dictionary ordering test")
+patch(LIB,
+"        // Turkish has no test dictionary to put in the folder; it's listed after the others.\n        let found = installed_dictionaries();",
+"        // Romanian is the final registered language in the installed-dictionaries list.\n        let found = installed_dictionaries();", "installed dictionary ordering comment")
+
 patch(LIB, "        (ProofLang::Tr, tr::installed_path()),\n    ]",
 "        (ProofLang::Tr, tr::installed_path()),\n        (ProofLang::Ro, ro::installed_path()),\n    ]", "installed dictionaries")
 patch(LIB, "        ProofLang::Pl => dictionary_needed(ProofLang::Pl, pl::has_dictionary()),\n        ProofLang::Pt => dictionary_needed(ProofLang::Pt, pt::has_dictionary()),",
@@ -193,7 +206,7 @@ else:
 # Ship the reviewed dictionary and its notices as Android assets, then install it into app-private storage.
 source_assets = ROOT / "assets/romanian-hunspell"
 target_assets = APP_MAIN / "assets/dictionaries"
-required = ["ro_RO.aff", "ro_RO.dic", "README_EN.txt", "COPYING.MPL"]
+required = ["ro_RO.aff", "ro_RO.dic", "README_EN.txt", "COPYING.MPL", "NOTICE.md"]
 for name in required:
     source = source_assets / name
     if not source.is_file() or source.stat().st_size == 0:
@@ -234,6 +247,9 @@ installer = '''    /** The offline Romanian Hunspell dictionary, copied only whe
         }
         assets.open("dictionaries/COPYING.MPL").use { input ->
             File(dir, "COPYING.MPL").outputStream().use { output -> input.copyTo(output) }
+        }
+        assets.open("dictionaries/NOTICE.md").use { input ->
+            File(dir, "NOTICE.md").outputStream().use { output -> input.copyTo(output) }
         }
         marker.writeText(version)
     }

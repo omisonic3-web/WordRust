@@ -69,3 +69,6 @@ The proofing overlay now adds `ProofLang::Ro`, Romanian tag aliases, dictionary 
 The Android overlay copies the approved dictionary and notices into app assets. At first launch or after a dictionary-version change, `WordcraftApplication` copies the two Hunspell files into the app-private `files/dictionaries` folder and sets `WORDCRAFT_DICTIONARIES` before creating the Rust session. This keeps spell-check available offline and avoids requiring a system Hunspell installation or shared-storage permission.
 
 The regression suite includes a parser/word-recognition test against the actual upstream Romanian files, plus synthetic tests for diacritics, inflections, case handling and missing-dictionary behavior. This integration is not considered verified until the Android workflow's patched-engine test and APK build both pass. Physical-device checks and document-level DOCX tests remain outstanding.
+
+
+Romanian hyphenation is intentionally disabled in this first implementation. Until Romanian-specific patterns are separately sourced, licence-reviewed and tested, the engine must not apply English hyphenation patterns to Romanian words. A regression test protects this behavior. Romanian grammar checks and ranked spelling suggestions also remain disabled rather than being approximated with English rules.
