@@ -26,3 +26,35 @@ Do not edit the pinned submodule in place as an undocumented local change. Imple
 - [ ] Select and licence-review Romanian dictionary and hyphenation data.
 - [ ] Implement Romanian engine support.
 - [ ] Add regression tests and validate on Android.
+
+
+## Verified integration points in the pinned engine
+
+The pinned engine already contains the reusable Hunspell loader needed for a Romanian dictionary:
+
+- `crates/proof/src/hunspell.rs` reads UTF-8 `.aff`/`.dic` pairs, caps each file at 64 MiB, and searches a configured dictionary directory before system paths.
+- `crates/proof/src/affix.rs` parses the Hunspell rules; a language module can use `AffixDict::from_hunspell` for explicitly installed dictionary text.
+- Existing language modules (for example `crates/proof/src/pt/mod.rs` and `cs/mod.rs`) provide the reference lifecycle: lazy load, cached dictionary, reload, installed path, availability check, and quiet behavior when no dictionary exists.
+- The central dispatch points are `set_dictionaries_folder`, `installed_dictionaries`, `missing_dictionary`, `check_spelling_in`, `is_correct_in_with`, `suggest_in`, and the language-specific grammar dispatch in `crates/proof/src/lib.rs`.
+
+This narrows the engine work: Romanian does not need a new Hunspell parser. It needs a dedicated `ro` language module and complete registration in those central dispatch points, plus `ProofLang::Ro` and tag tests in `lang.rs`.
+
+## Android-specific dictionary delivery
+
+A desktop system Hunspell installation cannot be assumed on Android. The Android app must therefore ship the approved Romanian `.aff` and `.dic` files as app assets, copy them once into an app-private writable directory (for example `files/dictionaries`), and pass that directory to `set_dictionaries_folder` before proofing starts. The app must handle first-launch copy, app upgrade replacement, I/O errors, and dictionary version/attribution metadata. The dictionary must not be copied to shared storage or require a user to install LibreOffice.
+
+The engine's existing directory search is suitable for this design, but the Android asset-copy/bootstrap path is not yet implemented or verified in WordRust. A desktop-only test that finds a dictionary on the developer machine is not sufficient.
+
+## Required implementation and test sequence
+
+1. Add `ProofLang::Ro`, recognize `ro`, `ro-RO`, `ro_RO`, and `ron`, and add tag/code/proofed-language tests.
+2. Add `crates/proof/src/ro/mod.rs` using the existing Hunspell lifecycle. Keep grammar dispatch empty initially; do not attach English or generic rules and label them Romanian.
+3. Register Romanian in dictionary folder reload, installed dictionary reporting, missing-dictionary status, spelling issue messages, correctness and suggestion dispatch.
+4. Add Android asset packaging and private-directory bootstrap, then verify the exact path is configured before the first proofing request.
+5. Add dictionary-backed tests for common Romanian words and inflections, deliberate misspellings, suggestions, case handling, hyphenated words, user dictionary behavior, missing dictionary behavior, and all five Romanian diacritics: `ă â î ș ț`.
+6. Add Android instrumentation coverage for first install, upgrade, offline startup, and dictionary reload. Add DOCX coverage for `w:lang="ro-RO"` and mixed-language runs.
+7. Only after these pass, expose Romanian as an available proofing language in settings. Keep grammar and hyphenation as separate future milestones.
+
+## Current implementation boundary
+
+The above is a source-verified integration design, not an implementation claim. The pinned submodule is a Git link in WordRust; editing its source through the ordinary WordRust file API would not change the pinned engine commit. The maintained implementation must therefore be delivered as a reproducible patch/overlay applied to the exact pinned revision (or as a separately maintained fork with a new pinned commit), and CI must compile and test that patched engine. Until that is done, Romanian spell-check remains unavailable.
