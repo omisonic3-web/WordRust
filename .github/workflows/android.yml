@@ -150,6 +150,13 @@ jobs:
       - name: Apply Romanian Hunspell proofing engine overlay
         run: python3 scripts/prepare-wordrust-proofing.py
 
+      - name: Apply WordRust Romanian DOCX regression test
+        run: python3 scripts/prepare-wordrust-docx.py
+
+      - name: Test DOCX engine and Romanian round-trip
+        working-directory: vendor/wordcraft-android
+        run: cargo test -p wordcraft-docx wordrust_romanian_diacritics_and_language_round_trip
+
       - name: Test patched Romanian proofing engine
         working-directory: vendor/wordcraft-android
         run: cargo test -p wordcraft-proof

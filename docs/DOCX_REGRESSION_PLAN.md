@@ -47,4 +47,4 @@ Keep fixtures small, deterministic and legally redistributable. Generate them in
 
 ## Current status
 
-The upstream WordCraft engine is integrated as a pinned submodule and its existing Android unit tests pass in CI. The fixture set and WordRust-specific DOCX round-trip tests described above have not yet been implemented or executed.
+The upstream WordCraft engine is integrated as a pinned submodule and its existing Android unit tests pass in CI. A deterministic WordRust-specific DOCX round-trip regression is now injected into the pinned engine test suite during CI. It verifies all five Romanian diacritics in lower/uppercase, UTF-8 byte preservation, and separate `ro-RO` / `en-US` run language tags. Broader fixture coverage (tables, images, sections, unknown OOXML parts) and Android SAF/device tests remain outstanding.
