@@ -151,6 +151,9 @@ jobs:
       - name: Apply Romanian WordRust start-screen localization
         run: python3 scripts/prepare-wordrust-ui.py
 
+      - name: Apply Romanian Hunspell proofing engine overlay
+        run: python3 scripts/prepare-wordrust-proofing.py
+
       - name: Run Android unit tests
         working-directory: vendor/wordcraft-android/apps/wordcraft-android/android
         run: ./gradlew testDebugUnitTest --no-daemon --stacktrace
