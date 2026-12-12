@@ -4,9 +4,9 @@ WordRust is an Android document editor built on the Rust-based WordCraft documen
 
 ## Project status
 
-**Pinned engine integrated; repeatable WordRust application identity overlay added; Android build and device validation still required.** The upstream WordCraft Android project is pinned as a Git submodule. This gives WordRust a real document engine and Android application baseline instead of maintaining an incomplete parallel DOCX implementation.
+**The first WordRust-branded Android debug APK now builds successfully in GitHub Actions for ARM64 and x86_64.** The product branch also applies a Romanian translation overlay to the start screen. The editor, dialogs and menus are not yet fully localized, and the visual identity is still an initial branding pass.
 
-No feature is considered verified in WordRust until the pinned app is built, tested, and its behavior checked under the WordRust identity.
+The Android unit-test task has been added to CI and its result is pending. A successful APK build alone does not establish feature correctness or production readiness. The app still requires device testing and WordRust-specific document regression tests.
 
 **Romanian proofing is not available in the pinned engine yet.** The interface can be localized independently, but spell-checking and hyphenation for Romanian require engine work. See [Romanian proofing gap analysis](docs/ROMANIAN_PROOFING.md).
 
@@ -32,7 +32,7 @@ From PowerShell in the repository root:
 .\scripts\prepare-wordrust.ps1
 ```
 
-This applies the WordRust app label, Romanian “Open with” label, Gradle project name and install ID `ro.wordrust.app`. Debug builds use `ro.wordrust.app.debug`. The internal Kotlin namespace remains upstream-compatible for this first pass. Details: [WordRust branding overlay](docs/WORDRUST_BRANDING.md).
+This applies the WordRust app label, Romanian “Open with” label, Romanian start-screen translations, Gradle project name and install ID `ro.wordrust.app`. Debug builds use `ro.wordrust.app.debug`. The internal Kotlin namespace remains upstream-compatible for this first pass. Python 3 is required for the UI localization overlay. Details: [WordRust branding overlay](docs/WORDRUST_BRANDING.md).
 
 ## Android baseline
 
@@ -42,13 +42,13 @@ Open this directory in Android Studio:
 
 The pinned upstream Android project currently uses:
 - Gradle 9.5.1 and Android Gradle Plugin 9.2.1.
-- Kotlin 2.3.21 and Jetpack Compose (Compose BOM 2026.09.00).
+- Kotlin 2.3.21 and Jetpack Compose (Compose BOM 2026.09.00) upstream; the WordRust build overlay pins Kotlin 2.4.20 and Compose BOM 2026.06.00 for compileSdk 36.
 - Rust native library exposed to Kotlin through UniFFI.
 - Rust 1.99.0 toolchain (the workspace declares a 1.95 minimum).
 - Android API 29 minimum (Android 10).
 - Android NDK and `cargo-ndk` for native ABI builds.
 
-Use the Gradle wrapper and toolchain requirements in the pinned upstream revision. The first validation target is an ARM64 Android build. The x86_64 ABI is used for emulators.
+Use the Gradle wrapper and toolchain requirements in the pinned upstream revision. The CI debug build targets ARM64 and x86_64.
 
 ### Windows debug build
 
@@ -83,12 +83,13 @@ APK: `app/build/outputs/apk/debug/app-debug.apk`.
 1. [x] Initialize WordRust repository and architecture.
 2. [x] Pin WordCraft Android as a Git submodule.
 3. [x] Add repeatable WordRust application identity overlay.
-4. [ ] Build and validate the branded Android baseline.
-5. [ ] Apply final WordRust icon, visual theme and full Romanian UI.
-6. [ ] Implement Romanian proofing and validate diacritics.
-7. [ ] Add WordRust-specific DOCX import/export regression fixtures.
-8. [ ] Verify save, reopen, formatting, tables, images and PDF export on device.
-9. [ ] Add CI and release instructions for Android Studio.
+4. [x] Produce the first branded Android debug APK in GitHub Actions (ARM64 + x86_64).
+5. [ ] Pass Android unit tests in CI and validate on physical Android devices.
+6. [ ] Apply final WordRust icon, visual theme and full Romanian UI.
+7. [ ] Implement Romanian proofing and validate diacritics.
+8. [ ] Add WordRust-specific DOCX import/export regression fixtures.
+9. [ ] Verify save, reopen, formatting, tables, images and PDF export on device.
+10. [ ] Add signed release build and release instructions.
 
 ## Licensing
 
