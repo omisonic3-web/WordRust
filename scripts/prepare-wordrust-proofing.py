@@ -192,6 +192,25 @@ mod tests {
     }
 
     #[test]
+    fn bundled_dictionary_loads_through_the_hunspell_file_loader() {
+        let dir = std::env::temp_dir().join(format!("wordrust-ro-hunspell-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let aff = dir.join("ro_RO.aff");
+        let dic = dir.join("ro_RO.dic");
+        std::fs::write(&aff, include_str!("../../../../../../assets/romanian-hunspell/ro_RO.aff")).unwrap();
+        std::fs::write(&dic, include_str!("../../../../../../assets/romanian-hunspell/ro_RO.dic")).unwrap();
+        let pair = crate::hunspell::find_in(&dir, NAMES);
+        assert!(pair.is_some(), "the Romanian Hunspell pair must be discovered");
+        let (found_aff, found_dic) = pair.unwrap_or_else(|| (aff.clone(), dic.clone()));
+        let loaded = crate::hunspell::load(&found_aff, &found_dic);
+        assert!(loaded.is_ok(), "the bundled dictionary must load from disk: {loaded:?}");
+        let dictionary = loaded.unwrap_or_default();
+        assert!(dictionary.check("învățământ"));
+        assert!(!dictionary.check("invatzamant"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn missing_dictionary_does_not_flag_everything() {
         assert!(is_correct_with(&AffixDict::default(), "cuvânt"));
     }
