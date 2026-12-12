@@ -4,11 +4,11 @@ WordRust is an Android document editor built on the Rust-based WordCraft documen
 
 ## Project status
 
-**The WordRust-branded Android debug APK builds successfully in GitHub Actions for ARM64 and x86_64.** The `feature/wordrust-editor-ro-ui` branch applies a Romanian overlay covering 24 start-screen texts and 115 editor labels. This is a partial localization: dialogs and other editor surfaces may still contain English, and the visual identity remains an initial branding pass.
+**A WordRust debug APK builds successfully in GitHub Actions for ARM64 and x86_64.** The current `feature/wordrust-editor-ro-ui` branch applies a Romanian overlay covering 24 start-screen texts and 115 editor labels. This remains partial localization: dialogs and other editor surfaces may still contain English.
 
-The Android `testDebugUnitTest` task and `assembleDebug` both passed in workflow run [48956527058](https://github.com/omisonic3-web/WordRust/actions/runs/48956527058). A successful CI build does not establish feature correctness or production readiness. The app still requires device testing and WordRust-specific document regression tests.
+**Romanian spell-checking is now integrated in the WordRust build overlay.** It uses the licensed Hunspell `ro_RO` dictionary offline, recognizes `ro`, `ro-RO`, `ro_RO` and `ron`, and avoids applying English hyphenation to Romanian. The implementation is applied reproducibly to the pinned WordCraft submodule during local preparation and Android CI. Romanian grammar checking and ranked spelling suggestions are not implemented yet.
 
-**Romanian proofing is not available in the pinned engine yet.** The interface can be localized independently, but spell-checking and hyphenation for Romanian require engine work. See [Romanian proofing gap analysis](docs/ROMANIAN_PROOFING.md).
+The Android workflow [48982440675](https://github.com/omisonic3-web/WordRust/actions/runs/48982440675) passed all 210 proofing crate tests (including the Romanian tests), Android `testDebugUnitTest`, and `assembleDebug`; the APK artifact was uploaded. This is CI verification, not physical-device validation. DOCX round-trip tests and device testing remain open.
 
 ## Get the source
 
@@ -24,7 +24,7 @@ For an existing clone:
 git submodule update --init --recursive
 ```
 
-## Apply WordRust identity (Windows)
+## Apply WordRust identity and Romanian overlays (Windows)
 
 From PowerShell in the repository root:
 
@@ -32,7 +32,7 @@ From PowerShell in the repository root:
 .\scripts\prepare-wordrust.ps1
 ```
 
-This applies the WordRust app label, Romanian “Open with” label, Romanian start-screen translations, Gradle project name and install ID `ro.wordrust.app`. Debug builds use `ro.wordrust.app.debug`. The internal Kotlin namespace remains upstream-compatible for this first pass. Python 3 is required for the UI localization overlay. Details: [WordRust branding overlay](docs/WORDRUST_BRANDING.md).
+This applies the WordRust app label, Romanian “Open with” label, Romanian start-screen translations, Gradle project name, install ID `ro.wordrust.app`, and Romanian Hunspell proofing integration. Debug builds use `ro.wordrust.app.debug`. The internal Kotlin namespace remains upstream-compatible for this first pass. Python 3 is required. Details: [WordRust branding overlay](docs/WORDRUST_BRANDING.md) and [Romanian proofing](docs/ROMANIAN_PROOFING.md).
 
 ## Android baseline
 
@@ -52,7 +52,7 @@ Use the Gradle wrapper and toolchain requirements in the pinned upstream revisio
 
 ### Windows debug build
 
-After applying the branding overlay and installing the prerequisites in [the Windows build guide](docs/WINDOWS_BUILD.md), run:
+After applying the branding/proofing overlays and installing the prerequisites in [the Windows build guide](docs/WINDOWS_BUILD.md), run:
 
 ```powershell
 cd vendor/wordcraft-android/apps/wordcraft-android/android
@@ -67,6 +67,7 @@ APK: `app/build/outputs/apk/debug/app-debug.apk`.
 - **Document engine:** pinned WordCraft Rust workspace, including document model, DOCX, layout, rendering, fonts, PDF and proofing crates.
 - **Rust/Kotlin boundary:** UniFFI as implemented by upstream.
 - **Storage:** Android Storage Access Framework; offline-first, user-controlled files.
+- **Romanian proofing:** WordRust-maintained reproducible overlay on the pinned engine; dictionary files and licences are preserved in `assets/romanian-hunspell/`.
 - **Compatibility:** retain upstream notices and all third-party asset/font licences.
 
 ## Development principles
@@ -75,7 +76,7 @@ APK: `app/build/outputs/apk/debug/app-debug.apk`.
 2. Preserve copyright, licence and attribution notices.
 3. Do not silently discard unsupported document content.
 4. Keep document operations off the UI thread.
-5. Add Romanian proofing and localization without removing upstream language support.
+5. Keep Romanian proofing, localization and dictionary data reproducible in this repository.
 6. Do not claim Word compatibility until WordRust-specific regression tests pass.
 
 ## Milestones
@@ -86,11 +87,12 @@ APK: `app/build/outputs/apk/debug/app-debug.apk`.
 4. [x] Produce the first branded Android debug APK in GitHub Actions (ARM64 + x86_64).
 5. [x] Pass Android unit tests in CI. [ ] Validate on physical Android devices.
 6. [ ] Apply final WordRust icon, visual theme and full Romanian UI.
-7. [ ] Implement Romanian proofing and validate diacritics.
+7. [x] Integrate offline Romanian Hunspell spell-checking and automated engine tests. [ ] Verify first-install/upgrade behavior on device.
 8. [ ] Add WordRust-specific DOCX import/export regression fixtures.
 9. [ ] Verify save, reopen, formatting, tables, images and PDF export on device.
-10. [ ] Add signed release build and release instructions.
+10. [ ] Add Romanian suggestions, grammar checks and Romanian hyphenation only with separately tested rules.
+11. [ ] Add signed release build and release instructions.
 
 ## Licensing
 
-WordRust-specific files in this repository are MIT licensed. The integrated WordCraft source is separately licensed MIT OR Apache-2.0. Third-party assets and fonts retain their own licences. See [the integration notes](docs/WORDCRAFT_INTEGRATION.md), the upstream `NOTICE`, `ATTRIBUTION.md`, `LICENSE-MIT` and `LICENSE-APACHE`.
+WordRust-specific files in this repository are MIT licensed. The integrated WordCraft source is separately licensed MIT OR Apache-2.0. Romanian Hunspell data is separately licensed under the selected MPL 1.1 option with notices included. Third-party assets and fonts retain their own licences. See [the integration notes](docs/WORDCRAFT_INTEGRATION.md), the upstream `NOTICE`, `ATTRIBUTION.md`, `LICENSE-MIT` and `LICENSE-APACHE`.
