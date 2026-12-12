@@ -4,9 +4,9 @@ WordRust is an Android document editor built on the Rust-based WordCraft documen
 
 ## Project status
 
-**The first WordRust-branded Android debug APK now builds successfully in GitHub Actions for ARM64 and x86_64.** The product branch also applies a Romanian translation overlay to the start screen. The editor, dialogs and menus are not yet fully localized, and the visual identity is still an initial branding pass.
+**The WordRust-branded Android debug APK builds successfully in GitHub Actions for ARM64 and x86_64.** The `feature/wordrust-editor-ro-ui` branch applies a Romanian overlay covering 24 start-screen texts and 115 editor labels. This is a partial localization: dialogs and other editor surfaces may still contain English, and the visual identity remains an initial branding pass.
 
-The Android unit-test task has been added to CI and its result is pending. A successful APK build alone does not establish feature correctness or production readiness. The app still requires device testing and WordRust-specific document regression tests.
+The Android `testDebugUnitTest` task and `assembleDebug` both passed in workflow run [48956527058](https://github.com/omisonic3-web/WordRust/actions/runs/48956527058). A successful CI build does not establish feature correctness or production readiness. The app still requires device testing and WordRust-specific document regression tests.
 
 **Romanian proofing is not available in the pinned engine yet.** The interface can be localized independently, but spell-checking and hyphenation for Romanian require engine work. See [Romanian proofing gap analysis](docs/ROMANIAN_PROOFING.md).
 
@@ -84,7 +84,7 @@ APK: `app/build/outputs/apk/debug/app-debug.apk`.
 2. [x] Pin WordCraft Android as a Git submodule.
 3. [x] Add repeatable WordRust application identity overlay.
 4. [x] Produce the first branded Android debug APK in GitHub Actions (ARM64 + x86_64).
-5. [ ] Pass Android unit tests in CI and validate on physical Android devices.
+5. [x] Pass Android unit tests in CI. [ ] Validate on physical Android devices.
 6. [ ] Apply final WordRust icon, visual theme and full Romanian UI.
 7. [ ] Implement Romanian proofing and validate diacritics.
 8. [ ] Add WordRust-specific DOCX import/export regression fixtures.
